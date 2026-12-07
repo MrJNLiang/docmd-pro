@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>DocMD Pro Clipper</title>
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, "PingFang SC", sans-serif; }
+    body { width: 340px; margin: 0; padding: 14px; background: #0b1119; color: #edf3fb; font-size: 13px; }
+    h1 { font-size: 15px; margin: 0 0 8px; display: flex; justify-content: space-between; align-items: center; }
+    .badge { font-size: 11px; padding: 2px 7px; border-radius: 99px; background: #163042; color: #43e0ca; }
+    .badge.pro { background: #143d2e; color: #34d399; }
+    .row { display: flex; gap: 8px; margin-top: 8px; }
+    button { flex: 1; padding: 8px 10px; border-radius: 6px; border: 1px solid #263547; background: #132031; color: #edf3fb; cursor: pointer; font-weight: 600; }
+    button.primary { background: #174c56; border-color: #43e0ca; color: #ffffff; }
+    button:hover { filter: brightness(1.12); }
+    label { display: flex; align-items: center; gap: 6px; margin-top: 6px; color: #9aaec3; }
+    input[type="text"] { width: 100%; box-sizing: border-box; padding: 6px 8px; margin-top: 6px; border-radius: 5px; border: 1px solid #263547; background: #0e1723; color: #edf3fb; }
+    textarea { width: 100%; box-sizing: border-box; height: 150px; margin-top: 8px; padding: 8px; border-radius: 6px; border: 1px solid #263547; background: #0e1723; color: #d8e5f3; font-family: monospace; font-size: 11px; }
+    .status { margin-top: 6px; font-size: 12px; color: #ffc273; min-height: 16px; }
+  </style>
+</head>
+<body>
+  <h1><span>DocMD Pro Clipper</span><span id="tier-badge" class="badge">Free</span></h1>
+  <label><input type="checkbox" id="opt-frontmatter" checked> YAML 引用头信息 / Citations Frontmatter</label>
+  <label><input type="checkbox" id="opt-tables" checked> 保真提取表格 / Preserve GFM Tables</label>
+  <label><input type="checkbox" id="opt-chunks"> 输出 RAG 分块 JSONL (Pro)</label>
+  <div class="row">
+    <button id="btn-clip" class="primary" type="button">提取当前页 / Clip</button>
+    <button id="btn-copy" type="button">复制 / Copy</button>
+    <button id="btn-download" type="button">下载 .md</button>
+  </div>
+  <textarea id="preview" placeholder="点击「提取当前页」立即生成干净 LLM Markdown + 表格…"></textarea>
+  <div id="status" class="status"></div>
+  <details style="margin-top:8px">
+    <summary style="cursor:pointer;color:#a9d8ff;font-size:12px">解锁 Pro 授权码 / Unlock Pro License</summary>
+    <input id="license-input" type="text" placeholder="DOCMD-PRO-XXXXXX-XXXXXXXXXXXX">
+    <div class="row"><button id="btn-save-key" type="button">保存并激活 / Activate</button></div>
+  </details>
+  <script src="popup.js"></script>
+</body>
+</html>

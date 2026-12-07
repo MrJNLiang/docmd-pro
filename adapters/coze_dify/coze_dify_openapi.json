@@ -1,0 +1,58 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "DocMD Pro 智能文档转 Markdown 与表格提取插件",
+    "version": "1.0.0",
+    "description": "面向扣子（Coze）与 Dify 工作流的开源合规文档解析插件：支持多栏 PDF、Word(.docx)、Excel(.xlsx)、CSV 与网页 URL 一键转为干净的 LLM Markdown、结构化表格 JSON 与逐页引用 RAG 分块，并自动标出扫描页。"
+  },
+  "servers": [
+    {
+      "url": "https://your-docmd-api-host.example.com"
+    }
+  ],
+  "paths": {
+    "/v1/extract/url": {
+      "post": {
+        "operationId": "docmd_extract_url",
+        "summary": "解析 PDF/DOCX/XLSX/网页链接为 LLM Markdown、表格 JSON 与带页码引用的 RAG 分块",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["url"],
+                "properties": {
+                  "url": {
+                    "type": "string",
+                    "description": "可公开访问的 PDF、Word、Excel、CSV 或文章网页链接"
+                  },
+                  "include_tables": {
+                    "type": "boolean",
+                    "default": true,
+                    "description": "是否独立提取结构化表格（Markdown + 二维数组 JSON）"
+                  },
+                  "include_page_markers": {
+                    "type": "boolean",
+                    "default": true,
+                    "description": "是否在每页插入 <!-- page:N --> 引用锚点"
+                  },
+                  "chunk_size": {
+                    "type": "integer",
+                    "default": 1200,
+                    "description": "RAG 分块字符数，填 0 表示不切分"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "返回干净 Markdown、结构化表格数组、元信息与带页码引用的 RAG 分块"
+          }
+        }
+      }
+    }
+  }
+}

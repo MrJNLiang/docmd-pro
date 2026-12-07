@@ -1,0 +1,20 @@
+<view class="container">
+  <view class="header">
+    <text class="title">DocMD · 表格/文本转 LLM Markdown</text>
+    <text class="sub">粘贴 CSV/表格/HTML/段落，一键生成标准 Markdown 与 RAG 分块</text>
+  </view>
+  <textarea class="editor" placeholder="粘贴逗号/制表符表格、HTML 或长文本..." value="{{inputText}}" bindinput="onInput" maxlength="20000" />
+  <view class="actions">
+    <button class="btn primary" bindtap="onConvert">一键转换</button>
+    <button class="btn" bindtap="onDemo">载入示例</button>
+    <button class="btn" bindtap="onCopy">复制结果</button>
+  </view>
+  <view class="stats">
+    <text>格式: {{sourceType}}</text>
+    <text>表格: {{tableCount}}</text>
+    <text>分块: {{chunkCount}}</text>
+  </view>
+  <textarea class="editor output" value="{{outputText}}" readonly="true" maxlength="30000" />
+  <!-- 开通流量主后填入你的 Banner 广告位 ID 即可自动变现： -->
+  <!-- <ad unit-id="adunit-YOUR_WECHAT_BANNER_ID"></ad> -->
+</view>

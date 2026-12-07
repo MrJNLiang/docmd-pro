@@ -1,0 +1,29 @@
+{
+  "actorSpecification": 1,
+  "name": "docmd-pro-pdf-markdown-extractor",
+  "title": "DocMD Pro — PDF, DOCX, XLSX & Web to LLM Markdown + Tables API",
+  "description": "Fast, MIT-licensed multi-column PDF, Word, Excel, CSV, and HTML to LLM-ready Markdown converter with structured table JSON, RAG citation chunks, and scanned-page detection.",
+  "version": "1.0",
+  "meta": {
+    "templateId": "python-empty"
+  },
+  "input": "./input_schema.json",
+  "dockerfile": "../Dockerfile",
+  "storages": {
+    "dataset": {
+      "actorSpecification": 1,
+      "title": "Extracted Markdown & Structured Tables",
+      "views": {
+        "overview": {
+          "title": "Overview",
+          "transformation": {
+            "fields": ["url", "metadata.title", "metadata.source_type", "metadata.page_count", "metadata.table_count", "metadata.needs_ocr", "markdown"]
+          },
+          "display": {
+            "component": "table"
+          }
+        }
+      }
+    }
+  }
+}

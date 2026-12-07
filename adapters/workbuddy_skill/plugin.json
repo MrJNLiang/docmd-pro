@@ -1,0 +1,16 @@
+{
+  "id": "docmd-pro-markdown-extractor",
+  "name": "DocMD Pro 文档转 Markdown 与表格提取",
+  "version": "1.0.0",
+  "type": "skill",
+  "license": "MIT",
+  "pricing": {
+    "model": "free",
+    "price_cny": 0
+  },
+  "entry": "run_docmd.py",
+  "readme": "SKILL.md",
+  "categories": ["office", "ai-workflow", "document"],
+  "runtime": "python3",
+  "requirements": ["pypdf", "pdfplumber", "python-docx", "openpyxl", "beautifulsoup4", "markdownify", "httpx"]
+}

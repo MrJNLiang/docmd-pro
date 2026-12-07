@@ -1,0 +1,104 @@
+openapi: 3.0.3
+info:
+  title: DocMD Pro — LLM-Ready Document to Markdown & Tables API
+  version: 1.0.0
+  description: >
+    Convert multi-column PDF, Word (.docx), Excel (.xlsx), CSV, and HTML web pages into clean LLM-ready Markdown
+    with structured table JSON, RAG citation chunks, and scanned-page OCR alerts.
+    Compatible with RapidAPI Hub, Alibaba Cloud API Marketplace, Tencent Cloud API Marketplace, Coze, and Dify.
+servers:
+  - url: https://your-docmd-api-host.example.com
+    description: Production HTTPS endpoint (deploy via Dockerfile to Railway / Fly.io / Alibaba FC / Tencent SCF)
+paths:
+  /health:
+    get:
+      operationId: healthCheck
+      summary: Health check
+      responses:
+        "200":
+          description: Service healthy
+  /v1/extract/url:
+    post:
+      operationId: extractDocumentFromUrl
+      summary: Convert a public PDF, DOCX, XLSX, CSV, or HTML URL into LLM-ready Markdown + structured tables
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [url]
+              properties:
+                url:
+                  type: string
+                  format: uri
+                  description: Public document or article URL.
+                include_tables:
+                  type: boolean
+                  default: true
+                include_page_markers:
+                  type: boolean
+                  default: true
+                extract_frontmatter:
+                  type: boolean
+                  default: true
+                chunk_size:
+                  type: integer
+                  default: 0
+                  description: Set > 0 (e.g. 1200) to also return page-cited RAG chunks.
+                chunk_overlap:
+                  type: integer
+                  default: 120
+      responses:
+        "200":
+          description: Clean Markdown, structured tables, metadata, and optional RAG chunks.
+  /v1/extract/html:
+    post:
+      operationId: extractMarkdownFromHtml
+      summary: Convert raw HTML into clean Markdown + structured tables
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [html]
+              properties:
+                html:
+                  type: string
+                source_name:
+                  type: string
+                  default: inline.html
+                include_tables:
+                  type: boolean
+                  default: true
+                chunk_size:
+                  type: integer
+                  default: 0
+      responses:
+        "200":
+          description: Clean Markdown and structured tables.
+  /v1/extract/upload:
+    post:
+      operationId: extractUploadedDocument
+      summary: Upload a PDF, DOCX, XLSX, CSV, or HTML file and receive LLM-ready Markdown + tables JSON
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+                include_tables:
+                  type: boolean
+                  default: true
+                chunk_size:
+                  type: integer
+                  default: 0
+      responses:
+        "200":
+          description: Extracted Markdown, tables, metadata, and optional RAG chunks.

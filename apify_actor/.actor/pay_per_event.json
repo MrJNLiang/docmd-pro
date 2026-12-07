@@ -1,0 +1,23 @@
+{
+  "pricingModel": "PAY_PER_EVENT",
+  "events": [
+    {
+      "eventName": "apify-actor-start",
+      "eventTitle": "Actor run start (Early-Bird Launch Price)",
+      "eventDescription": "Ultra-low launch start fee per run (zero proxy / zero GPU overhead).",
+      "eventPriceUsd": 0.001
+    },
+    {
+      "eventName": "page-extracted",
+      "eventTitle": "Document page / sheet / webpage extracted",
+      "eventDescription": "Charged per extracted PDF page, Excel sheet, DOCX document, or HTML page.",
+      "eventPriceUsd": 0.0005
+    },
+    {
+      "eventName": "table-extracted",
+      "eventTitle": "Structured table extracted",
+      "eventDescription": "Charged per structured Markdown + JSON table extracted.",
+      "eventPriceUsd": 0.0005
+    }
+  ]
+}

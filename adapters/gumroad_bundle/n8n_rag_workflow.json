@@ -1,0 +1,116 @@
+{
+  "name": "DocMD Pro — Automated PDF & Web to Citation-Preserving RAG Pipeline",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "docmd-ingest",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "node-webhook",
+      "name": "Webhook Trigger (Document URL)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/YOUR_USERNAME~docmd-pro-pdf-markdown-extractor/run-sync-get-dataset-items",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "token",
+              "value": "={{$env.APIFY_TOKEN}}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ urls: [$json.body.url], includeTables: true, includePageMarkers: true, extractFrontmatter: true, chunkSize: $json.body.chunkSize || 1200, chunkOverlap: 120 }) }}",
+        "options": {}
+      },
+      "id": "node-docmd-api",
+      "name": "DocMD Pro Extract (Apify / RapidAPI)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{$json.metadata.needs_ocr}}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "id": "node-ocr-gate",
+      "name": "Check Scanned / Needs OCR",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [740, 300]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "alert",
+              "name": "status",
+              "value": "needs_ocr_review",
+              "type": "string"
+            },
+            {
+              "id": "pages",
+              "name": "scanned_pages",
+              "value": "={{$json.metadata.scanned_pages}}",
+              "type": "array"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-ocr-alert",
+      "name": "Route Scanned Pages to OCR Alert",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [1000, 180]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "chunks",
+        "options": {}
+      },
+      "id": "node-split-chunks",
+      "name": "Split Page-Cited RAG Chunks",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [1000, 400]
+    }
+  ],
+  "connections": {
+    "Webhook Trigger (Document URL)": {
+      "main": [[{"node": "DocMD Pro Extract (Apify / RapidAPI)", "type": "main", "index": 0}]]
+    },
+    "DocMD Pro Extract (Apify / RapidAPI)": {
+      "main": [[{"node": "Check Scanned / Needs OCR", "type": "main", "index": 0}]]
+    },
+    "Check Scanned / Needs OCR": {
+      "main": [
+        [{"node": "Route Scanned Pages to OCR Alert", "type": "main", "index": 0}],
+        [{"node": "Split Page-Cited RAG Chunks", "type": "main", "index": 0}]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

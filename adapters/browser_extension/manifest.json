@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "DocMD Pro — Clean LLM Markdown & Table Clipper",
+  "short_name": "DocMD Pro",
+  "version": "1.0.0",
+  "description": "Clip any web article, documentation, or data table into clean LLM/Obsidian Markdown with YAML citations & RAG chunks. Actively maintained Chrome, Edge & Firefox extension.",
+  "permissions": ["activeTab", "scripting", "storage"],
+  "action": {
+    "default_title": "DocMD Pro Clipper",
+    "default_popup": "popup.html"
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "docmd-pro@alpharadar.tools",
+      "strict_min_version": "109.0"
+    }
+  }
+}

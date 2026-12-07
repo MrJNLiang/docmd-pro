@@ -1,0 +1,8 @@
+.container { padding: 24rpx; background: #0b1119; min-height: 100vh; color: #edf3fb; }
+.title { display: block; font-size: 34rpx; font-weight: 700; color: #43e0ca; }
+.sub { display: block; font-size: 24rpx; color: #9aaec3; margin-top: 8rpx; }
+.editor { width: 100%; height: 260rpx; margin-top: 20rpx; padding: 18rpx; background: #101a28; border: 1px solid #263547; border-radius: 12rpx; color: #edf3fb; font-size: 26rpx; box-sizing: border-box; }
+.actions { display: flex; gap: 16rpx; margin-top: 20rpx; }
+.btn { flex: 1; font-size: 26rpx; background: #162436; color: #edf3fb; border: 1px solid #263547; }
+.btn.primary { background: #15525e; border-color: #43e0ca; }
+.stats { display: flex; justify-content: space-between; margin-top: 18rpx; font-size: 24rpx; color: #ffc273; }

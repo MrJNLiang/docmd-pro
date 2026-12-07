@@ -1,0 +1,4 @@
+{
+  "desc": "DocMD Pro WeChat Mini Program (Other/工具类目)",
+  "rules": [{ "action": "allow", "page": "*" }]
+}

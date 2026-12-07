@@ -1,0 +1,19 @@
+<view class="container">
+  <view class="header">
+    <text class="title">DocMD · 表格/文本转 Markdown</text>
+    <text class="sub">粘贴 CSV/表格/长文本，一键转标准 Markdown</text>
+  </view>
+  <textarea class="editor" placeholder="粘贴逗号/制表符表格或长文本..." value="{{inputText}}" bindinput="onInput" maxlength="20000" />
+  <view class="actions">
+    <button class="btn primary" bindtap="onConvert">一键转换</button>
+    <button class="btn" bindtap="onDemo">载入示例</button>
+    <button class="btn" bindtap="onCopy">复制结果</button>
+  </view>
+  <view class="stats">
+    <text>格式: {{sourceType}}</text>
+    <text>表格: {{tableCount}}</text>
+    <text>分块: {{chunkCount}}</text>
+  </view>
+  <textarea class="editor output" value="{{outputText}}" disabled="true" maxlength="30000" />
+  <!-- 抖音小程序开通流量主后接入激励广告/Banner 广告位 -->
+</view>

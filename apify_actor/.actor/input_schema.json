@@ -1,0 +1,56 @@
+{
+  "title": "DocMD Pro Extractor Input",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "urls": {
+      "title": "Document or Web URLs",
+      "type": "array",
+      "description": "Public URLs to PDF, DOCX, XLSX, CSV, or HTML pages to convert into LLM-ready Markdown.",
+      "editor": "stringList",
+      "prefill": ["https://example.com"]
+    },
+    "inlineDocuments": {
+      "title": "Inline Base64 / HTML Documents (optional)",
+      "type": "array",
+      "description": "Optional list of objects: {\"filename\": \"report.pdf\", \"base64\": \"...\"} or {\"filename\": \"page.html\", \"html\": \"...\"}.",
+      "editor": "json"
+    },
+    "includeTables": {
+      "title": "Extract Structured Tables (Markdown + JSON)",
+      "type": "boolean",
+      "default": true
+    },
+    "includePageMarkers": {
+      "title": "Insert <!-- page:N --> Citation Markers",
+      "type": "boolean",
+      "default": true
+    },
+    "extractFrontmatter": {
+      "title": "Include YAML Frontmatter",
+      "type": "boolean",
+      "default": true
+    },
+    "chunkSize": {
+      "title": "RAG Chunk Size (0 = disabled)",
+      "type": "integer",
+      "default": 0,
+      "minimum": 0,
+      "maximum": 12000,
+      "description": "Set to e.g. 1200 to emit page-cited RAG chunks alongside full Markdown."
+    },
+    "chunkOverlap": {
+      "title": "RAG Chunk Overlap",
+      "type": "integer",
+      "default": 120,
+      "minimum": 0,
+      "maximum": 1000
+    },
+    "maxPagesPerDoc": {
+      "title": "Max Pages per Document (0 = unlimited)",
+      "type": "integer",
+      "default": 0,
+      "minimum": 0
+    }
+  }
+}
