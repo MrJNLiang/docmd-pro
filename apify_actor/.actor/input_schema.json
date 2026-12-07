@@ -19,29 +19,38 @@
     "includeTables": {
       "title": "Extract Structured Tables (Markdown + JSON)",
       "type": "boolean",
+      "description": "Extract structured tables from PDF, DOCX, XLSX, CSV, and HTML documents into both Markdown and JSON formats.",
+      "editor": "checkbox",
       "default": true
     },
     "includePageMarkers": {
       "title": "Insert <!-- page:N --> Citation Markers",
       "type": "boolean",
+      "description": "Insert page-number citation markers (<!-- page:N -->) between extracted PDF pages for RAG traceability.",
+      "editor": "checkbox",
       "default": true
     },
     "extractFrontmatter": {
       "title": "Include YAML Frontmatter",
       "type": "boolean",
+      "description": "Prepend a YAML metadata block (title, source type, page count, table count, needs_ocr) to the Markdown output.",
+      "editor": "checkbox",
       "default": true
     },
     "chunkSize": {
       "title": "RAG Chunk Size (0 = disabled)",
       "type": "integer",
+      "description": "Set to e.g. 1200 to emit page-cited RAG chunks alongside full Markdown. Leave at 0 to disable chunking.",
+      "editor": "number",
       "default": 0,
       "minimum": 0,
-      "maximum": 12000,
-      "description": "Set to e.g. 1200 to emit page-cited RAG chunks alongside full Markdown."
+      "maximum": 12000
     },
     "chunkOverlap": {
       "title": "RAG Chunk Overlap",
       "type": "integer",
+      "description": "Number of overlapping characters between consecutive RAG chunks when chunkSize > 0.",
+      "editor": "number",
       "default": 120,
       "minimum": 0,
       "maximum": 1000
@@ -49,6 +58,8 @@
     "maxPagesPerDoc": {
       "title": "Max Pages per Document (0 = unlimited)",
       "type": "integer",
+      "description": "Maximum number of pages or sheets to extract per document. Set to 0 for unlimited.",
+      "editor": "number",
       "default": 0,
       "minimum": 0
     }
