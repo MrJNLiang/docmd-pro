@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>DocMD Pro · 在线文档/表格转 LLM Markdown & RAG 分块器</title>
+  <style>
+    :root { color-scheme: dark; --bg:#0b1119; --panel:#101a28; --border:#263547; --text:#edf3fb; --muted:#9aaec3; --cyan:#43e0ca; --green:#34d399; --amber:#ffc273; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family:system-ui,"PingFang SC",sans-serif; background:var(--bg); color:var(--text); }
+    header { padding:14px 20px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; }
+    header h1 { margin:0; font-size:18px; }
+    .tag { font-size:12px; color:var(--cyan); background:#142b38; padding:3px 9px; border-radius:99px; }
+    main { max-width:1180px; margin:0 auto; padding:18px; display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+    @media (max-width:860px){ main { grid-template-columns:1fr; } }
+    .card { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:16px; display:flex; flex-direction:column; gap:10px; }
+    .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+    button, select, input { font:inherit; color:var(--text); background:#162436; border:1px solid var(--border); border-radius:6px; padding:7px 11px; cursor:pointer; }
+    button.primary { background:#15525e; border-color:var(--cyan); font-weight:600; }
+    textarea { width:100%; min-height:280px; padding:10px; border-radius:8px; border:1px solid var(--border); background:#0a111a; color:#dce9f7; font-family:ui-monospace,Consolas,monospace; font-size:12px; resize:vertical; }
+    .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+    .stat { background:#0c1522; border:1px solid var(--border); border-radius:8px; padding:8px; }
+    .stat span { display:block; font-size:11px; color:var(--muted); }
+    .stat strong { font-size:16px; color:var(--cyan); }
+    footer { max-width:1180px; margin:0 auto 24px; padding:12px 18px; color:var(--muted); font-size:12px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>DocMD Pro · 表格 / HTML / 文本转 LLM Markdown & RAG 分块</h1>
+      <div style="font-size:12px;color:var(--muted);margin-top:3px">100% 浏览器本地离线处理，零隐私上传 · 支持 CSV/TSV/HTML 表格保真转换、YAML 引用头与 RAG 分块 JSONL</div>
+    </div>
+    <span class="tag">MIT 开源核心 · 免费离线版</span>
+  </header>
+  <main>
+    <section class="card">
+      <div class="row">
+        <label style="font-size:12px;color:var(--muted)">输入类型
+          <select id="mode">
+            <option value="auto">自动识别 (CSV/TSV/HTML/文本)</option>
+            <option value="csv">CSV / TSV 表格</option>
+            <option value="html">HTML 网页源码</option>
+            <option value="text">长文本 / Markdown</option>
+          </select>
+        </label>
+        <input type="file" id="file-in" accept=".csv,.tsv,.html,.htm,.txt,.md">
+        <button id="btn-demo" type="button">载入示例</button>
+      </div>
+      <div class="row">
+        <label style="font-size:12px;color:var(--muted)">RAG 分块字数 <input id="chunk-size" type="number" value="600" min="0" max="8000" style="width:86px"></label>
+        <label style="font-size:12px;color:var(--muted)"><input id="opt-fm" type="checkbox" checked> YAML 引用头</label>
+        <button id="btn-run" class="primary" type="button">一键转换</button>
+      </div>
+      <textarea id="input" placeholder="粘贴 CSV 表格、HTML 网页源码、或拖入本地文件…"></textarea>
+    </section>
+
+    <section class="card">
+      <div class="stats">
+        <div class="stat"><span>识别格式</span><strong id="st-type">—</strong></div>
+        <div class="stat"><span>输出字符</span><strong id="st-chars">0</strong></div>
+        <div class="stat"><span>结构化表格</span><strong id="st-tables">0</strong></div>
+        <div class="stat"><span>RAG 分块数</span><strong id="st-chunks">0</strong></div>
+      </div>
+      <div class="row">
+        <button id="btn-copy" type="button">复制 Markdown</button>
+        <button id="btn-dl-md" type="button">下载 .md</button>
+        <button id="btn-dl-chunks" type="button">下载 RAG .chunks.jsonl</button>
+      </div>
+      <textarea id="output" readonly placeholder="转换后的 LLM-ready Markdown 将显示在这里…"></textarea>
+    </section>
+  </main>
+  <footer>
+    需要批量解析<strong>多栏 PDF（含扫描页预警）、Word (.docx)、Excel (.xlsx)</strong>？使用同源 MIT 开源的 <strong>DocMD Pro 离线批量 CLI / Apify MCP / WorkBuddy Skill / 扣子插件</strong>（冷启动超低价 / 免费体验）。
+  </footer>
+  <script>
+    "use strict";
+    const $ = (id) => document.getElementById(id);
+    let lastChunks = [];
+
+    function cleanCell(v) { return String(v ?? "").replace(/\r?\n/g, " ").replace(/\|/g, "\\|").trim(); }
+    function toMdTable(rows) {
+      const clean = rows.map(r => r.map(cleanCell)).filter(r => r.some(Boolean));
+      if (!clean.length) return "";
+      const w = Math.max(...clean.map(r => r.length));
+      const norm = clean.map(r => r.concat(Array(w - r.length).fill("")));
+      return ["| " + norm[0].join(" | ") + " |", "| " + Array(w).fill("---").join(" | ") + " |",
+              ...norm.slice(1).map(r => "| " + r.join(" | ") + " |")].join("\n");
+    }
+    function parseCsv(text, sep) {
+      const rows = []; let row = [], cell = "", q = false;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        if (q) {
+          if (ch === '"' && text[i+1] === '"') { cell += '"'; i++; }
+          else if (ch === '"') q = false;
+          else cell += ch;
+        } else {
+          if (ch === '"') q = true;
+          else if (ch === sep) { row.push(cell); cell = ""; }
+          else if (ch === "\n") { row.push(cell); rows.push(row); row = []; cell = ""; }
+          else if (ch !== "\r") cell += ch;
+        }
+      }
+      if (cell || row.length) { row.push(cell); rows.push(row); }
+      return rows;
+    }
+    function htmlToMd(raw) {
+      const doc = new DOMParser().parseFromString(raw, "text/html");
+      doc.querySelectorAll("script,style,noscript,nav,footer,aside,iframe,svg").forEach(n => n.remove());
+      const root = doc.querySelector("article,main") || doc.body;
+      let tables = 0;
+      function walk(node) {
+        if (!node) return "";
+        if (node.nodeType === 3) return node.textContent || "";
+        if (node.nodeType !== 1) return "";
+        const tag = node.tagName.toLowerCase();
+        if (tag === "table") {
+          tables++;
+          const rows = Array.from(node.querySelectorAll("tr")).map(tr => Array.from(tr.querySelectorAll("th,td")).map(c => c.textContent));
+          return "\n\n" + toMdTable(rows) + "\n\n";
+        }
+        if (tag === "pre") return "\n\n```\n" + node.textContent.trim() + "\n```\n\n";
+        if (tag === "code") return "`" + node.textContent.trim() + "`";
+        const inner = Array.from(node.childNodes).map(walk).join("");
+        if (/^h[1-6]$/.test(tag)) return `\n\n${"#".repeat(Number(tag[1]))} ${inner.trim()}\n\n`;
+        if (tag === "li") return `\n- ${inner.trim()}`;
+        if (["p","div","section","article","ul","ol"].includes(tag)) return `\n\n${inner.trim()}\n\n`;
+        return inner;
+      }
+      return { md: walk(root).replace(/\n{3,}/g, "\n\n").trim(), tables, title: doc.title || "HTML Document" };
+    }
+    function chunkText(md, size) {
+      if (!size || size <= 0) return [];
+      const blocks = md.split(/\n{2,}/).map(s => s.trim()).filter(Boolean);
+      const out = []; let buf = [], len = 0, heading = "";
+      function flush() {
+        if (!buf.length) return;
+        const text = buf.join("\n\n");
+        out.push({ chunk_id: "c" + String(out.length + 1).padStart(4, "0"), page_start: 1, page_end: 1, heading, char_count: text.length, text });
+        buf = []; len = 0;
+      }
+      for (const b of blocks) {
+        const hm = b.match(/^#{1,6}\s+(.+)/);
+        if (hm) heading = hm[1].trim();
+        if (buf.length && len + b.length + 2 > size) flush();
+        buf.push(b); len += b.length + 2;
+      }
+      flush();
+      return out;
+    }
+    function convert() {
+      const raw = $("input").value.trim();
+      if (!raw) return;
+      let mode = $("mode").value;
+      if (mode === "auto") {
+        if (/<(html|body|table|article|div|h1|p)\b/i.test(raw)) mode = "html";
+        else if (raw.includes("\t") && raw.split("\n").length >= 2) mode = "csv";
+        else if (raw.includes(",") && raw.split("\n").length >= 2 && raw.split("\n")[0].split(",").length >= 2) mode = "csv";
+        else mode = "text";
+      }
+      let body = raw, tables = 0, title = "Document";
+      if (mode === "html") {
+        const res = htmlToMd(raw); body = res.md; tables = res.tables; title = res.title;
+      } else if (mode === "csv") {
+        const sep = raw.includes("\t") ? "\t" : ",";
+        body = toMdTable(parseCsv(raw, sep)); tables = body ? 1 : 0; title = "Spreadsheet Table";
+      }
+      const chunkSize = Number($("chunk-size").value) || 0;
+      lastChunks = chunkText(body, chunkSize);
+      const fm = $("opt-fm").checked
+        ? `---\ntitle: "${title.replace(/"/g,'\\"')}"\nsource_type: "${mode}"\ntable_count: ${tables}\nchunk_count: ${lastChunks.length}\n---\n\n`
+        : "";
+      const finalMd = fm + "<!-- page:1 -->\n\n" + body;
+      $("output").value = finalMd;
+      $("st-type").textContent = mode.toUpperCase();
+      $("st-chars").textContent = finalMd.length;
+      $("st-tables").textContent = tables;
+      $("st-chunks").textContent = lastChunks.length;
+    }
+    $("btn-run").addEventListener("click", convert);
+    $("btn-demo").addEventListener("click", () => {
+      $("mode").value = "html";
+      $("input").value = `<article><h1>2026 Q4 SaaS 定价对比</h1><p>多平台发布可显著放大长尾自然搜索流量。</p><table><tr><th>平台</th><th>冷启动定价</th><th>结算</th></tr><tr><td>Apify Store</td><td>$0.001 起</td><td>Wise / PayPal</td></tr><tr><td>WorkBuddy</td><td>首单免费解锁付费</td><td>微信支付</td></tr><tr><td>Gumroad</td><td>$0+ 随喜 / $1</td><td>Payoneer</td></tr></table></article>`;
+      convert();
+    });
+    $("file-in").addEventListener("change", async (e) => {
+      const f = e.target.files?.[0]; if (!f) return;
+      $("input").value = await f.text(); convert();
+    });
+    $("btn-copy").addEventListener("click", () => navigator.clipboard?.writeText($("output").value || ""));
+    function dl(name, content, type) {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([content], { type }));
+      a.download = name; a.click(); URL.revokeObjectURL(a.href);
+    }
+    $("btn-dl-md").addEventListener("click", () => $("output").value && dl("docmd_output.md", $("output").value, "text/markdown"));
+    $("btn-dl-chunks").addEventListener("click", () => lastChunks.length && dl("docmd_chunks.jsonl", lastChunks.map(c => JSON.stringify(c)).join("\n") + "\n", "application/x-ndjson"));
+  </script>
+</body>
+</html>
