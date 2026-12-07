@@ -1,0 +1,13 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "DocMD Pro Output",
+  "description": "Extracted LLM-ready Markdown, structured tables, metadata, and optional RAG chunks stored in the default dataset.",
+  "properties": {
+    "results": {
+      "type": "string",
+      "title": "Extracted Markdown & Tables Dataset",
+      "description": "JSON items containing extracted Markdown, tables, metadata, and RAG chunks for every processed document.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    }
+  }
+}
