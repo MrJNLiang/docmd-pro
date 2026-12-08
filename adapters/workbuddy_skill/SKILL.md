@@ -1,11 +1,19 @@
 ---
 name: docmd-pro-markdown-extractor
-description: >-
-  将多栏 PDF、Word (.docx)、Excel (.xlsx)、CSV 与公开网页一键转换为可直接喂给大模型的干净 Markdown、结构化表格 JSON 与逐页引用 RAG 分块，并自动标出扫描页（needs_ocr）。100% MIT/BSD 开源合规，纯本地零隐私上传。
+display_name: "DocMD Pro 文档转 Markdown 与表格提取"
+display_name_en: "DocMD Pro Document to LLM Markdown & Tables"
+description: "将多栏 PDF、Word (.docx)、Excel (.xlsx)、CSV 与公开网页一键转换为可直接喂给大模型的干净 Markdown、结构化表格 JSON 与逐页引用 RAG 分块，自动识别扫描页。"
+description_zh: "100% MIT/BSD 零 AGPL 商用合规的本地文档转换技能。支持双栏 PDF 阅读重排、Word/Excel/CSV/网页转 LLM Markdown、表格双重交付（Markdown+JSON）、逐页溯源 RAG 分块及扫描页 OCR 预警。"
+description_en: "100% MIT/BSD-licensed offline document-to-Markdown skill. Reflows multi-column PDFs, extracts structured Markdown & JSON tables from PDF/DOCX/XLSX/CSV/HTML, generates page-cited RAG chunks, and detects scanned pages."
 version: 1.0.0
-author: AlphaRadar
+author: "Liang Studio"
 license: MIT
-pricing: free
+examples_zh:
+  - "把这份双栏 PDF 论文转成干净的 Markdown，并单独提取里面的表格 JSON"
+  - "把 report.xlsx 和 contract.docx 转成带页码标记的 1200 字 RAG 分块"
+examples_en:
+  - "Convert this two-column PDF report into LLM-ready Markdown and extract structured JSON tables"
+  - "Split this PDF into 1200-char page-cited RAG chunks and flag scanned pages needing OCR"
 tags:
   - pdf
   - markdown
